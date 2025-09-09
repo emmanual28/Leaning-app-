@@ -28,7 +28,7 @@ fetchAllCourses()
 
             label : "Dashboard",
             value : "dashbord",
-            component :  <InstructorDashboard/>
+            component :  <InstructorDashboard listofCourses={instructorCourseList}/>
 
         },
         {
@@ -50,6 +50,7 @@ fetchAllCourses()
        resetCredential();
        sessionStorage.clear()
     }
+
     return <div className="flex h-full  min-h-screen bg-gray-100"> 
     <aside className="w-64 bg-white shadow-md hidden md:block">
    <div className="p-4">

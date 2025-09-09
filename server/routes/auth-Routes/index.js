@@ -5,10 +5,10 @@ const AuthenticateMiddileware = require('../../middileware/auth-middleware')
 router.post('/register', registerUser) 
 router.post('/login', loginuser) 
 router.get('/check-auth',AuthenticateMiddileware,(req,res)=>{
-    const user=   req.user 
+    const user=   req.user
     res.status(200).json({
-        sucess : true,
-        message : "user authoticated ",
+        success : true,
+        message : "user authenticated",
         data : {
             user
         }

@@ -117,16 +117,19 @@
 // export default VideoPlayer;
 
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../ui/button";
 import { Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
-function  VideoPlayer({ width = "100%", height = "100%", url }) {
+function  VideoPlayer({ width = "100%", height = "100%", url, onProgressUpdate, progressData, onLectureComplete }) {
   const videoRef = useRef(null);
 
   // states
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [progress, setProgress] = useState(0);
 
   // Play / Pause
   function handlePlayPause() {
@@ -153,6 +156,53 @@ function  VideoPlayer({ width = "100%", height = "100%", url }) {
     videoRef.current.muted = !muted;
     setMuted(!muted);
   }
+  // Handle video progress tracking
+  function handleTimeUpdate() {
+    if (videoRef.current) {
+      const current = videoRef.current.currentTime;
+      const total = videoRef.current.duration;
+      const progressPercent = (current / total) * 100;
+
+      setCurrentTime(current);
+      setDuration(total);
+      setProgress(progressPercent);
+
+      // Update progress data with current progress
+      if (onProgressUpdate && progressData) {
+        onProgressUpdate({
+          ...progressData,
+          progressValue: progressPercent / 100
+        });
+      }
+    }
+  }
+
+  // Handle when video ends
+  function handleVideoEnd() {
+    setPlaying(false);
+
+    // Mark lecture as complete and move to next
+    if (onLectureComplete) {
+      onLectureComplete();
+    }
+  }
+
+  // Handle when video metadata loads
+  function handleLoadedMetadata() {
+    if (videoRef.current) {
+      setDuration(videoRef.current.duration);
+    }
+  }
+
+  useEffect(() => {
+    // Reset video when URL changes
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      setCurrentTime(0);
+      setProgress(0);
+      setPlaying(false);
+    }
+  }, [url])
 
   return (
     <div
@@ -166,9 +216,26 @@ function  VideoPlayer({ width = "100%", height = "100%", url }) {
         width={width}
         height={height}
         className="w-full h-full"
+        onTimeUpdate={handleTimeUpdate}
+        onEnded={handleVideoEnd}
+        onLoadedMetadata={handleLoadedMetadata}
       >
         Your browser does not support the video tag.
       </video>
+
+      {/* Progress Bar */}
+      <div className="absolute bottom-12 left-0 right-0 px-4">
+        <div className="w-full bg-gray-600 rounded-full h-1">
+          <div
+            className="bg-blue-600 h-1 rounded-full transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+        <div className="flex justify-between text-xs text-white mt-1">
+          <span>{Math.floor(currentTime / 60)}:{Math.floor(currentTime % 60).toString().padStart(2, '0')}</span>
+          <span>{Math.floor(duration / 60)}:{Math.floor(duration % 60).toString().padStart(2, '0')}</span>
+        </div>
+      </div>
 
       {/* Controls */}
       <div className="absolute bottom-0 left-0 right-0 bg-gray-800 bg-opacity-75 flex items-center justify-between px-4 py-2">

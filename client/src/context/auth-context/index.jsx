@@ -153,6 +153,10 @@ export default function AuthProvider({children}){
             setLoading(true);
             const token = sessionStorage.getItem('accesstocken');
             if (!token) {
+                setAuth({
+                    authenticate: false,
+                    user: null
+                });
                 setLoading(false);
                 return;
             }
@@ -163,16 +167,36 @@ export default function AuthProvider({children}){
                     authenticate: true,
                     user: data.data.user
                 })
+            } else {
+                // If check auth fails, clear the invalid token
+                sessionStorage.removeItem('accesstocken');
+                setAuth({
+                    authenticate: false,
+                    user: null
+                });
             }
         } catch(error) {
-            console.log(error);
-            // Don't automatically reset auth state on errors
+            console.log('Auth check failed:', error);
+            // Clear invalid token and reset auth state
+            sessionStorage.removeItem('accesstocken');
+            setAuth({
+                authenticate: false,
+                user: null
+            });
         } finally {
             setLoading(false);
         }
     }
 
     function resetCredential(){
+        setAuth({
+            authenticate: false,
+            user: null
+        })
+    }
+
+    function logout(){
+        sessionStorage.removeItem('accesstocken');
         setAuth({
             authenticate: false,
             user: null
@@ -188,7 +212,7 @@ export default function AuthProvider({children}){
             signInFormdata, setSignInFormdata,
             signupFormdata, setSignupFormdata,
             handleRegisterUser, handleLogin,
-            auth, resetCredential,checkAuthservice,checkAuthuser
+            auth, loading, resetCredential, logout, checkAuthservice, checkAuthuser
         }}>
             {loading ? <Skeleton /> : children}
         </AuthContext.Provider>

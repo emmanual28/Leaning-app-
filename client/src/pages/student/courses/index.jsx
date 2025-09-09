@@ -5,18 +5,20 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuRadio
 import { Label } from "@/components/ui/label"
 import { filterOptions, sortOptions } from "@/config"
 import { studentcontext } from "@/context/student-context"
-import { fechStudentCourseViewCourseListService } from "@/services"
+import { checkCoursePurchaseInfo, fechStudentCourseViewCourseListService } from "@/services"
 import { ArrowUpDownIcon } from "lucide-react"
 import { useContext, useEffect, useState } from "react"
 import Banner from  '../../../assets/banner-img.png'
 import { createSearchParams, useNavigate, useSearchParams } from "react-router-dom"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AuthContext } from "@/context/auth-context"
 function StudentviewCoursePage(){
     const [sort,setsort] = useState('price-lowtohigh')
     const [filter,setFilter] = useState({})
     const [searchparams,setsearchparams] = useSearchParams()
     const {studentviewCoursesList,setStudentviewCoursesList,loading,setLoadingState}  = useContext(studentcontext)
     const navigate = useNavigate()
+   const {auth} = useContext(AuthContext)
      function handleFilterOnchange(getSectionID ,getcurrentOption){
         let cpyFilter = {...filter};
         const indexOfCurrentSection = Object.keys(cpyFilter).indexOf(getSectionID)
@@ -63,6 +65,20 @@ function StudentviewCoursePage(){
        
          return queryParams.join('&')
        }
+      async   function handleCourseNavigate(getcurentCourseId){
+        const response = await checkCoursePurchaseInfo(getcurentCourseId,auth?.user?._id || auth?.user?.id)
+        console.log(response,'handleCourseNavigate');
+
+        if(response?.success) {
+          if(response?.data) {
+            // Course is purchased, go to course progress
+            navigate(`/course-progress/${getcurentCourseId}`)
+          } else {
+            // Course not purchased, go to course details
+            navigate(`/course/details/${getcurentCourseId}`)
+          }
+        }
+      }
        useEffect(()=>{
             const buildQueryStringForFilter = createSearchParamshelper(filter)
             setsearchparams(new URLSearchParams(buildQueryStringForFilter))
@@ -144,11 +160,14 @@ function StudentviewCoursePage(){
               {
                 studentviewCoursesList && studentviewCoursesList.length > 0 ? 
                 studentviewCoursesList.map(courseItem=>(
-                    <Card onClick={()=>navigate(`/course/details/${courseItem?._id || courseItem?.id}`)} key={courseItem?._id || courseItem?.id }>
+                    <Card
+                    //  onClick={()=>navigate(`/course/details/${courseItem?._id || courseItem?.id}`)}
+                    onClick={() => handleCourseNavigate (courseItem?._id || courseItem?.id)}
+                      key={courseItem?._id || courseItem?.id }>
                         <CardContent className='flex gap-4 p-4'>
                             <div className="w-48 h-32 flex-shrink-0">
                                <img
-                                src={Banner}
+                                src={courseItem?.image || Banner}
                                className='w-full h-full object-cover'
                                />
                             </div>

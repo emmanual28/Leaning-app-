@@ -15,6 +15,7 @@ const CourseSchema = new mongoose.Schema({
     category : String,
     subtitle : String,
     description : String,
+    image : String,
     welcomeMessage :  String,
     pricing: Number,
     objectives : String,

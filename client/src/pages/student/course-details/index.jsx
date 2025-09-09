@@ -7,11 +7,12 @@ import { Skeleton } from "@/components/ui/skeleton"
 import VideoPlayer from "@/components/vedio-player"
 import { AuthContext } from "@/context/auth-context"
 import { studentcontext } from "@/context/student-context"
-import { createPaymentService, fechStudentCourseViewCourseDetailsService } from "@/services"
+import { checkCoursePurchaseInfo, createPaymentService, fechStudentCourseViewCourseDetailsService } from "@/services"
 import Banner from  '../../../assets/banner-img.png'
 import { CheckCircle, Globe, Lock, PlayCircle } from "lucide-react"
 import { useContext, useEffect, useState } from "react"
-import { useLocation, useParams } from "react-router-dom"
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom"
+import StudentViewCourseProgressPage from "@/pages/course-progress-page"
 
 function StudentviewCourseDetailsPAge() {
 
@@ -20,17 +21,28 @@ function StudentviewCourseDetailsPAge() {
      const [displayCurrentvideoFreePreview, setdisplayCurrentvideoFreePreview]  = useState(null)
      const [ShowFreePreviewDialog, setShowFreePreviewDialog]  = useState(false)
      const [approvalurl,setapprovalurl] =useState('')
+     const navigate = useNavigate()
     const {id} = useParams()
       const Location = useLocation()
 async function fechStudentCourseViewCourseDetails(){
+  const checkcoursePurchaseInfo = await checkCoursePurchaseInfo(currentcourseDetails,auth?.user?._id || auth?.user?.id)
+if(checkcoursePurchaseInfo?.success){
+  if(checkcoursePurchaseInfo?.data){
+    navigate(`/course-progress/${currentcourseDetails}`)
+    return 
+  } 
+}
+  
     const response = await fechStudentCourseViewCourseDetailsService(currentcourseDetails)
     
     if(response?.success){
       setStudentviewCourseDetails(response?.data)
       setLoadingState(false)
+     
     } else {
         setStudentviewCourseDetails(null)
       setLoadingState(false)
+
     }
     
 } 
@@ -81,10 +93,12 @@ if(displayCurrentvideoFreePreview !== null ) setShowFreePreviewDialog(true)
 
       useEffect(()=>{
          if(!Location.pathname.includes('course/details')){
-        setStudentviewCourseDetails(null),setcurrentcourseDetails(null)
+        setStudentviewCourseDetails(null),setcurrentcourseDetails(null),setcoursePurchaseId(null)
          }
       },[Location.pathname])
 if(loading) return <Skeleton/>
+
+
 if(approvalurl  !== ''){
   window.location.href= approvalurl;
 }

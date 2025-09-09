@@ -70,13 +70,42 @@ export  async function  fechStudentCourseViewCourseDetailsService(courseId){
     
     return data;
 }
+export  async function  checkCoursePurchaseInfo(courseId,studentId){
+    const {data} = await axiosInstance.get(`/student/course/check-purchase/${courseId}/${studentId}`)
+
+    return data;
+}
 export  async function  createPaymentService(formData){
     const {data} = await axiosInstance.post(`/student/oder/create` ,  formData)
     
     return data;
 }
-export  async function  Captureandfinalizepaymentservice(paymentId,payerId,oderId){
-    const {data} = await axiosInstance.post(`/student/oder/capture` ,  paymentId,payerId,oderId)
+export  async function  Captureandfinalizepaymentservice(paymentId,PayerID,oderId){
+   const {data} = await axiosInstance.post(`/student/oder/capture` , { paymentId, PayerID, oderId })
     
+    return data;
+}
+
+export  async function  fechStudentBoughtCoursesService(studentid){
+    const {data} = await axiosInstance.get(`/student/courses-bought/get/${studentid}`)
+    
+    return data;
+}
+export  async function  GetCurrentCourseProgressService(userId,courseId){
+    try {
+        console.log('Making API call to:', `/student/course-progress/get/${userId}/${courseId}`);
+        const {data} = await axiosInstance.get(`/student/course-progress/get/${userId}/${courseId}`)
+        console.log('API Response received:', data);
+        return data;
+    } catch (error) {
+        console.error('API Error in GetCurrentCourseProgressService:', error);
+        console.error('Error response:', error.response?.data);
+        return { success: false, error: error.message };
+    }
+}
+
+export  async function  markLectureAsViewedService(userId,courseId,lectureId){
+    const {data} = await axiosInstance.post(`/student/course-progress/mark-lecture-viewed/${userId}/${courseId}/${lectureId}`)
+
     return data;
 }

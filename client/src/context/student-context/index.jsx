@@ -8,7 +8,10 @@ export default function studentProvider({children}){
     const [loading,setLoadingState] = useState(true)
     const [StudentviewCourseDetails,setStudentviewCourseDetails]=useState(null)
     const [currentcourseDetails,setcurrentcourseDetails] = useState(null)
-    return  <studentcontext.Provider value={{studentviewCoursesList,setStudentviewCoursesList,loading,setLoadingState,currentcourseDetails,setcurrentcourseDetails,StudentviewCourseDetails,setStudentviewCourseDetails}}>
+    const [studentBoughtCourses,setstudentBoughtCourses] =useState([])
+    const [studentcurrentCourseProgress,setstudentcurrentCourseProgress] =useState({})
+
+    return  <studentcontext.Provider value={{studentviewCoursesList,setStudentviewCoursesList,loading,setLoadingState,currentcourseDetails,setcurrentcourseDetails,StudentviewCourseDetails,setStudentviewCourseDetails,studentBoughtCourses,setstudentBoughtCourses,studentcurrentCourseProgress,setstudentcurrentCourseProgress}}>
         
         {children}
         </studentcontext.Provider>

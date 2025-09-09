@@ -16,7 +16,7 @@ const createOder = async(req,res)=>{
         paymentStatus,
         oderDate,
         paymentId,
-        payerId,
+        PayerID,
         instructorId,
         instructoName,
         courseImage,
@@ -72,7 +72,7 @@ const createOder = async(req,res)=>{
         paymentStatus,
         oderDate,
         paymentId,
-        payerId,
+        PayerID,
         instructorId,
         instructoName,
         courseImage,
@@ -104,7 +104,7 @@ const createOder = async(req,res)=>{
 }
 const capturePaymentandFinalizeOder = async(req,res)=>{
 try {
-    const {paymentId,payerId,oderId} =  req.body;
+    const {paymentId,PayerID,oderId} =  req.body;
     let oder = await Oder.findById(oderId)
     if(!oder){
         return  res.status(404).json({
@@ -115,7 +115,7 @@ try {
     oder.paymentStatus = 'Paid'
     oder.oderStatus = 'Confirmed'
     oder.paymentId = paymentId ,
-    oder.payerId = payerId,
+    oder.payerId = PayerID,
     await oder.save();
     // now we need to Upadte the student course Model 
     const studentCourses = await Studentcourse.findOne({
@@ -142,7 +142,7 @@ try {
                     instructorId  : oder.instructorId,
                     instructoName : oder.instructoName,
                     dateOfPurchase : oder.oderDate,
-                    courseImage    : oder.courseImage,
+                    courseImage     : oder.courseImage,
                   
 
                 }

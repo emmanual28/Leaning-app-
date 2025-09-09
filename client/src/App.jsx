@@ -13,30 +13,31 @@ import StudentviewCoursePage from './pages/student/courses';
 import StudentviewCourseDetailsPAge from './pages/student/course-details';
 import PaypalPaymentReturn from './pages/student/payment-return';
 import StudentCoursesPage  from './pages/student/student-Courses';
+import StudentViewCourseProgressPage from './pages/course-progress-page';
 function App() {
-  const { auth, } = useContext(AuthContext);
-  
+  const { auth, loading } = useContext(AuthContext);
+
   return (
     <Routes>
-      <Route 
+      <Route
         path='/auth'
         element={
           <RouteGuard
             element={<Authpage />}
             authenticated={auth?.authenticate}
             user={auth?.user}
-            loading={auth?.loading}  
+            loading={loading}
           />
         }
-      /> 
+      />
       <Route
         path='/instructor'
         element={
           <RouteGuard
-            element={<InstructorDashboard />}  // Fixed: elemnt → element
+            element={<InstructorDashboard />}
             authenticated={auth?.authenticate}
             user={auth?.user}
-         
+            loading={loading}
           />
         }
       />
@@ -44,9 +45,10 @@ function App() {
         path='/instructor/create-new-course'
         element={
           <RouteGuard
-            element={<AddNewCoursePage />}  // Fixed: elemnt → element
+            element={<AddNewCoursePage />}
             authenticated={auth?.authenticate}
             user={auth?.user}
+            loading={loading}
           />
         }
       />
@@ -54,9 +56,10 @@ function App() {
         path='/instructor/edit-course/:icourseId'
         element={
           <RouteGuard
-            element={<AddNewCoursePage />}  // Fixed: elemnt → element
+            element={<AddNewCoursePage />}
             authenticated={auth?.authenticate}
             user={auth?.user}
+            loading={loading}
           />
         }
       />
@@ -64,9 +67,10 @@ function App() {
         path='/'
         element={
           <RouteGuard
-            element={<StudentviewCommonLayout />}  // Fixed: elemnt → element
+            element={<StudentviewCommonLayout />}
             authenticated={auth?.authenticate}
             user={auth?.user}
+            loading={loading}
           />
         }
        >
@@ -76,6 +80,7 @@ function App() {
           <Route path='courses' element={<StudentviewCoursePage/>}/>
           <Route path='course/details/:id' element={<StudentviewCourseDetailsPAge/>}/>
           <Route path='student-courses' element={<StudentCoursesPage/>}/>
+          <Route path='course-progress/:id' element={<StudentViewCourseProgressPage/>}/>
           
     </Route>
     <Route path="*" element={<NotFound/>}/>
